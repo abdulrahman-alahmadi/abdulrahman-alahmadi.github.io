@@ -7,9 +7,16 @@ $$("[data-motion]").forEach((b) => { b.textContent = calm ? b.dataset.on : b.dat
 
 /* ---------- every scene restarts in a loop while it is on screen */
 const cyc = (el, dur, f, still) => { if (calm) return f(still); let t = 0; whileSeen(el, (dt) => { t = (t + dt / 1000) % dur; f(t); }); };
-$$('[data-vis="orders"]').forEach((el) => { const R = $$(".vr", el), last = [-1, -1, -1]; cyc(el, 11, (t) => R.forEach((r, i) => { const n = Math.max(0, Math.min(3, Math.floor((t - i * .9) / 1.7))); if (n === last[i]) return; last[i] = n; r.querySelector(".st").textContent = window.PH[n]; r.classList.toggle("ok", n === 3); $$(".tr i", r).forEach((e, k) => e.classList.toggle("on", k <= n)); }), 10); });
-$$('[data-vis="time"],[data-vis="board"]').forEach((el) => cyc(el, 9, (t) => el.classList.toggle("go", t > .8 && t < 8.3), 4));
-$$('[data-vis="client"]').forEach((el) => { const P = $$(".vc p", el), S = $$(".sr5 i", el); cyc(el, 10, (t) => { P.forEach((p, i) => p.classList.toggle("on", t > .4 + i * 2 && t < 9.4)); S.forEach((s, i) => s.classList.toggle("on", t > 6.3 + i * .22 && t < 9.4)); }, 9); });
+/* one order through the system: four stations, one clock */
+$$("[data-jr]").forEach((el) => {
+  const B = $$(".jt button", el), P = $$(".jp", el), rail = el.querySelector(".jt"), V = P.map((p) => p.querySelector(".vz"));
+  const orders = (v, t) => $$(".vr", v).forEach((r, i) => { const n = Math.max(0, Math.min(3, Math.floor((t - i * .5) / 1.25))); if (r.n === n) return; r.n = n; r.querySelector(".st").textContent = window.PH[n]; r.classList.toggle("ok", n === 3); $$(".tr i", r).forEach((e, k) => e.classList.toggle("on", k <= n)); });
+  const F = [orders, (v, t) => v.classList.toggle("go", t > .3), (v, t) => $$(".vq>*", v).forEach((e, i) => e.classList.toggle("on", t > .3 + i * 1.1)), (v, t) => { $$(".vc p", v).forEach((p, i) => p.classList.toggle("on", t > .3 + i * 1.4)); $$(".sr5 i", v).forEach((s, i) => s.classList.toggle("on", t > 4.2 + i * .2)); }];
+  const D = [7.5, 6, 6.5, 7.5]; let i = 0, t = calm ? 99 : 0, auto = !calm;
+  const go = (k) => { i = k; t = calm ? 99 : 0; B.forEach((b, n) => { b.setAttribute("aria-selected", n === k); b.tabIndex = n === k ? 0 : -1; b.classList.toggle("dn", n < k); }); P.forEach((p, n) => p.classList.toggle("on", n === k)); F[k](V[k], t); rail.style.setProperty("--p", k / 3); };
+  B.forEach((b, k) => { b.onclick = () => { auto = false; go(k); }; b.onkeydown = (e) => { const r = document.dir === "rtl" ? -1 : 1, d = { ArrowRight: r, ArrowLeft: -r }[e.key]; if (!d) return; e.preventDefault(); auto = false; go((k + d + 4) % 4); B[i].focus({ preventScroll: true }); }; });
+  go(0); whileSeen(el, (dt) => { if (calm) return; t += dt / 1000; F[i](V[i], t); if (auto) { rail.style.setProperty("--p", Math.min(1, (i + clamp(t / D[i])) / 3)); if (t > D[i]) go((i + 1) % 4); } });
+});
 /* ---------- tabs: click, tap or arrow keys */
 $$("[data-tabs]").forEach((el) => {
   const bs = $$("[role=tab]", el), cs = $$(".rc", el), pn = el.querySelector(".tp");

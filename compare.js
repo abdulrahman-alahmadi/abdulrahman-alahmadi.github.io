@@ -32,7 +32,7 @@ function room(svg, after) {
   };
 }
 $$("[data-day]").forEach((el) => {
-  const D = JSON.parse(el.dataset.day), bs = $$(".kt button", el), cards = $$(".kc", el), R = cards.map((c, i) => room(mk(c.querySelector(".kv"), "svg", { viewBox: "0 40 800 404", "aria-hidden": "true" }), i === 1)), STEP = 3.2;
+  const D = JSON.parse(el.dataset.day), bs = $$(".kt button", el), cards = $$(".kx", el), R = cards.map((c, i) => room(mk(c.querySelector(".kv"), "svg", { viewBox: "0 40 800 404", "aria-hidden": "true" }), i === 1)), STEP = 3.2;
   let s = calm ? 4.7 : 0, t = 0, hold = 0, cur = -1, play = !calm;
   const show = () => { const i = Math.min(4, Math.floor(s)); R.forEach((f) => f(s, t)); if (i !== cur) { cur = i; bs.forEach((b, k) => { b.setAttribute("aria-pressed", k === i); b.classList.toggle("ps", k < i); }); cards.forEach((c, k) => { const p = c.querySelector(".kl"), n = c.querySelector(".kn b"); p.textContent = D.l[k][i]; n.textContent = D.n[k][i]; if (!calm) { p.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" }); } }); } };
   bs.forEach((b, i) => b.onclick = () => { s = calm ? i + .9 : i; hold = calm ? 0 : 5; cur = -1; show(); }); el.day = (x) => { play = false; s = x; show(); }; show();
